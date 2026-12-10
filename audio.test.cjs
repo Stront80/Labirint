@@ -72,6 +72,20 @@ function environment() {
   assert(scheduled.length - beforeStall <= 3, 'После задержки нет залпа пропущенных нот');
   assert(scheduled.slice(beforeStall).every(({ when }) => when >= 80 && when < 80.3));
   rhythm.stop(); assert.equal(rhythm.voices.size, 0); assert.equal(rhythmEnvironment.intervals.size, 0);
+  // Новые эффекты работают без музыки, ограничивают повтор двери и
+  // полностью отменяются при паузе или выключении канала эффектов.
+  const keyEnv = environment(), keyAudio = new Soundscape(keyEnv);
+  keyAudio.configure({ ...preferences, music: false }); keyAudio.unlock();
+  keyAudio.context.resolveResume(); await Promise.resolve(); keyAudio.play();
+  keyAudio.effect('key'); assert.equal(keyAudio.voices.size, 3);
+  keyAudio.effect('locked'); assert.equal(keyAudio.voices.size, 4);
+  keyAudio.effect('locked'); assert.equal(keyAudio.voices.size, 4);
+  keyAudio.context.currentTime = .5; keyAudio.effect('locked'); assert.equal(keyAudio.voices.size, 5);
+  keyAudio.stop(); assert.equal(keyAudio.voices.size, 0);
+  keyAudio.effect('key'); keyAudio.effect('locked'); assert.equal(keyAudio.voices.size, 0);
+  keyAudio.configure({ ...preferences, effects: false }); keyAudio.play();
+  keyAudio.effect('key'); keyAudio.effect('locked');
+  assert([...keyAudio.voices].every(voice => voice.channel !== 'effects')); keyAudio.stop();
   const unavailable = new Soundscape({}); unavailable.configure(preferences); unavailable.unlock(); unavailable.play(); unavailable.effect('won'); unavailable.stop();
   assert.equal(unavailable.available, false);
   const failed = new Soundscape({ AudioContext: class { constructor() { throw new Error('denied'); } } });

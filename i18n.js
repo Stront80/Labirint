@@ -43,8 +43,16 @@
       outcomeWon: 'выход найден', outcomeLost: 'время вышло', noCode: 'без кода',
       sound: 'Звук', music: 'Музыка', effects: 'Эффекты', musicVolume: 'Громкость музыки', effectsVolume: 'Громкость эффектов',
       audioHelp: 'Звук включается с началом игры и останавливается на паузе.', audioUnavailable: 'Звук недоступен в этом браузере. Можно играть без звука.',
+      difficultyAriadne: 'Ключ Ариадны',
+      boardAriadne: 'Ключ Ариадны: найди ключ в текущем свете, затем открой дверь. Комнаты и следы вне света скрыты.',
+      keySearching: 'Найди ключ', keyCollected: 'Ключ получен',
+      keyPickup: 'Ключ получен. Теперь иди к двери!', doorLocked: 'Дверь заперта. Сначала найди ключ.',
+      readyCopyAriadne: 'Найди ключ, затем доберись до двери за 3 минуты. Ключ виден только в текущем свете и подбирается автоматически.',
+      readyShortAriadne: 'Найди ключ, затем дверь.',
+      pausedCopyAriadne: 'Время остановлено. Ключ и прогресс сохранены. Продолжи поиск ключа или иди к двери.',
+      tipAriadne: 'Ключ виден только в свете. Подбери его, чтобы открыть дверь.',
       difficulty: 'Сложность', difficultyNormal: 'Обычный', difficultyHard: 'Сложный',
-      difficultyHelp: 'Обычный — карта и следы сохраняются. Сложный — виден только участок вокруг человечка.',
+      difficultyHelp: 'Обычный — карта и следы сохраняются. Сложный — виден только участок вокруг человечка. Ключ Ариадны — тот же обзор, но дверь требует ключ.',
       difficultyWarning: 'Смена сложности начнёт эту карту заново: время, шаги и маршрут сбросятся.', restartDifficulty: 'Начать заново',
       tipHard: 'За пределами света комнаты и следы исчезают. Запоминай повороты — дверь видна всегда.',
       pausedCopyHard: 'Игра на паузе. Время остановлено. После продолжения виден только участок вокруг человечка.',
@@ -94,8 +102,16 @@
       outcomeWon: 'exit found', outcomeLost: 'time is up', noCode: 'no code',
       sound: 'Sound', music: 'Music', effects: 'Effects', musicVolume: 'Music volume', effectsVolume: 'Effects volume',
       audioHelp: 'Sound starts when you play and stops while paused.', audioUnavailable: 'Audio is unavailable in this browser. You can play without sound.',
+      difficultyAriadne: 'Ariadne’s Key',
+      boardAriadne: 'Ariadne’s Key: find the key in the current light, then unlock the door. Rooms and footprints outside the light are hidden.',
+      keySearching: 'Find the key', keyCollected: 'Key collected',
+      keyPickup: 'Key collected. Now head for the door!', doorLocked: 'The door is locked. Find the key first.',
+      readyCopyAriadne: 'Find the key, then reach the door in 3 minutes. The key is visible only in the current light and is picked up automatically.',
+      readyShortAriadne: 'Find the key, then the door.',
+      pausedCopyAriadne: 'Time has stopped. Your key and progress are safe. Continue searching for the key or head for the door.',
+      tipAriadne: 'The key is visible only in the light. Pick it up to unlock the door.',
       difficulty: 'Difficulty', difficultyNormal: 'Normal', difficultyHard: 'Hard',
-      difficultyHelp: 'Normal keeps explored rooms and footprints. Hard shows only the area around you.',
+      difficultyHelp: 'Normal keeps explored rooms and footprints. Hard shows only the area around you. Ariadne’s Key uses the same light and requires a key to unlock the door.',
       difficultyWarning: 'Changing difficulty restarts this maze: time, steps and route will reset.', restartDifficulty: 'Start again',
       tipHard: 'Rooms and footprints disappear outside the light. Remember the turns — the door stays visible.',
       pausedCopyHard: 'The game is paused. Time has stopped. Only the area around you will be visible when you resume.',
@@ -125,7 +141,7 @@
   const volume = (value, fallback) => typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.max(0, Math.min(100, value))) : fallback;
   const normalizePreferences = value => ({
     language: value?.language === 'en' ? 'en' : 'ru', hand: value?.hand === 'left' ? 'left' : 'right',
-    difficulty: value?.difficulty === 'hard' ? 'hard' : 'normal',
+    difficulty: ['hard', 'ariadne'].includes(value?.difficulty) ? value.difficulty : 'normal',
     music: value?.music !== false, effects: value?.effects !== false,
     musicVolume: volume(value?.musicVolume, 35), effectsVolume: volume(value?.effectsVolume, 60)
   });
@@ -156,7 +172,7 @@
   function shareText(language, game) {
     const seconds = Math.floor(game.elapsed / 1000);
     return t(language, 'shareResult', {
-      difficulty: t(language, game.rules.difficulty === 'hard' ? 'difficultyHard' : 'difficultyNormal'),
+      difficulty: t(language, game.requiresKey ? 'difficultyAriadne' : game.rules.difficulty === 'hard' ? 'difficultyHard' : 'difficultyNormal'),
       outcome: t(language, game.status === 'won' ? 'outcomeWon' : 'outcomeLost'),
       time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, steps: game.steps,
       explored: Math.round(game.seen.size / game.maze.cells.length * 100), code: game.maze.code || t(language, 'noCode')

@@ -47,7 +47,7 @@
     </section>
     <section class="play-layout" aria-label="Игра" data-i18n-aria-label="game">
       <div class="board-column">
-        <div class="board-top"><span><i class="light-dot"></i> <span id="map-label">ЭКСПЕДИЦИЯ</span></span><span>15 × 15</span></div>
+        <div class="board-top"><span><i class="light-dot"></i> <span id="map-label">ЭКСПЕДИЦИЯ</span></span><span id="key-status" class="key-status" role="status" hidden></span><span>15 × 15</span></div>
         <div class="board-slot">
         <div class="board-wrap">
           <canvas id="board" width="900" height="900" tabindex="0" aria-label="Карта лабиринта. Управляйте стрелками. Бирюзовый человечек — вы, золотая дверь — выход, отпечатки ног — пройденный путь."></canvas>
@@ -82,7 +82,7 @@
         <p class="tip"><span aria-hidden="true">✧</span> <span class="tip-copy" data-i18n="tip">Твои следы остаются на карте. Они помогут не ходить кругами.</span></p>
       </aside>
     </section>
-    <footer><span data-i18n="footer">Заблудиться — часть приключения.</span><span class="authorship">YaCo 2026</span></footer>
+    <footer><span data-i18n="footer">Заблудиться — часть приключения.</span><a class="authorship" href="https://yaco.site" target="_blank" rel="noopener noreferrer">YaCo 2026</a></footer>
     <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
     <noscript><p>Для игры включите JavaScript в браузере. Enable JavaScript to play.</p></noscript>
   </main>
@@ -112,6 +112,7 @@
       <div class="choices">
         <label class="choice"><input type="radio" name="difficulty" value="normal" checked><span data-i18n="difficultyNormal">Обычный</span></label>
         <label class="choice"><input type="radio" name="difficulty" value="hard"><span data-i18n="difficultyHard">Сложный</span></label>
+        <label class="choice ariadne-choice"><input type="radio" name="difficulty" value="ariadne"><span data-i18n="difficultyAriadne">Ключ Ариадны</span></label>
       </div>
       <p id="difficulty-help" class="hand-note" data-i18n="difficultyHelp">Обычный — карта и следы сохраняются. Сложный — виден только участок вокруг человечка.</p>
       <p id="difficulty-warning" class="hand-note" role="status" hidden data-i18n="difficultyWarning">Смена сложности начнёт эту карту заново: время, шаги и маршрут сбросятся.</p>
@@ -147,7 +148,7 @@
       <button id="open-code" class="menu-link" data-i18n="openCode">Код карты</button>
     </div>
     <p id="preferences-note" class="preferences-note"></p>
-    <p class="authorship">YaCo 2026</p>
+    <p class="authorship"><a href="https://yaco.site" target="_blank" rel="noopener noreferrer">YaCo 2026</a></p>
     <button id="close-menu" class="primary" data-i18n="backGame">К игре</button>
   </dialog>
   <dialog id="story-dialog" class="utility-dialog story-dialog" aria-labelledby="story-title">
@@ -158,7 +159,7 @@
       <p class="eyebrow" data-i18n="brand">ЛАБИРИНТ</p>
       <h2 id="story-title" data-i18n="storyTitle">Вдоль собственных иллюзий</h2>
       <div id="story-paragraphs"></div>
-      <p class="authorship">YaCo 2026</p>
+      <p class="authorship"><a href="https://yaco.site" target="_blank" rel="noopener noreferrer">YaCo 2026</a></p>
       <button id="story-play" class="primary" data-i18n="backGame">К игре</button>
     </article>
   </dialog>

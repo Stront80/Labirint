@@ -19,7 +19,7 @@
       this.voices = new Set();
       this.beat = 0;
       this.nextBeat = 0;
-      this.lastWall = -Infinity;
+      this.lastWall = -Infinity; this.lastLocked = -Infinity;
       this.step = 0;
       this.generation = 0;
     }
@@ -166,6 +166,13 @@
         this.tone('effects', this.step++ % 2 ? 160 : 185, now, .065, .075, 'triangle', 65);
       } else if (name === 'warning' && this.active) {
         [440, 523.25].forEach((frequency, i) => this.tone('effects', frequency, now + i * .2, .35, .13));
+      } else if (name === 'key' && this.active) {
+        [659.25, 987.77, 1318.51].forEach((frequency, i) => this.tone('effects', frequency, now + i * .09, .24, .12));
+      } else if (name === 'locked' && this.active) {
+        // Удержание направления у двери не создаёт непрерывный треск.
+        if (now - this.lastLocked < .4) return;
+        this.lastLocked = now;
+        this.tone('effects', 170, now, .12, .13, 'triangle', 75);
       } else if (name === 'won') {
         this.tone('effects', 90, now, .5, .11, 'triangle', 240);
         [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => this.tone('effects', frequency, now + .15 + i * .18, .8, .16));

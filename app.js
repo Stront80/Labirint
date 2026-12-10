@@ -97,7 +97,20 @@
     ctx.beginPath(); ctx.moveTo(8, 8); ctx.lineTo(edge, 8 - opening * 2);
     ctx.lineTo(edge, 22); ctx.lineTo(8, 21); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#142020'; ctx.fillRect(edge - 2, 14, 1.2, 2);
+    if (game.doorLocked) {
+      ctx.strokeStyle = '#142020'; ctx.lineWidth = 2;
+      ctx.strokeRect(10, 14, 5, 5);
+      ctx.beginPath(); ctx.arc(12.5, 14, 2, Math.PI, 0); ctx.stroke();
+    }
     ctx.restore();
+  }
+  function drawKey(x, y, unit) {
+    // Собственный векторный ключ: без внешних изображений и разных эмодзи.
+    ctx.save(); ctx.translate(x, y); ctx.scale(unit / 24, unit / 24);
+    ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 2.7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(-4, -4, 4, 0, Math.PI * 2);
+    ctx.moveTo(-1, -1); ctx.lineTo(7, 7); ctx.lineTo(10, 4);
+    ctx.moveTo(4, 4); ctx.lineTo(7, 1); ctx.stroke(); ctx.restore();
   }
   function draw(now = performance.now()) {
     const { size, cells, exit } = game.maze;
@@ -149,6 +162,9 @@
         const [x, y] = point(index); drawIcon('footprints', x, y, unit * .61, '#789e87', angles[direction]);
       }
     }
+    if (game.keyVisible) {
+      const [kx, ky] = point(game.keyPosition); drawKey(kx, ky, unit);
+    }
     // Дверь видна сквозь туман; свечение не перекрывает её узнаваемый контур.
     const [ex, ey] = point(exit);
     ctx.shadowColor = '#f0ce83'; ctx.shadowBlur = unit * .3;
@@ -172,17 +188,18 @@
     $('map-label').textContent = t(game.finished ? 'mapOpen' : 'expedition');
     $('time-label').textContent = t(game.finished ? 'timeSpent' : 'timeLeft');
     $('time').setAttribute('aria-label', t(game.finished ? 'timerSpent' : 'timerLeft'));
-    const hard = game.rules.difficulty === 'hard';
-    canvas.setAttribute('aria-label', t('board') + (game.finished ? ` ${t('boardFinished')}` : hard ? ` ${t('boardHard')}` : ''));
-    document.querySelector('.tip-copy').textContent = t(hard ? 'tipHard' : 'tip');
+    const hard = game.rules.difficulty !== 'normal';
+    const ariadne = game.requiresKey;
+    canvas.setAttribute('aria-label', t('board') + (game.finished ? ` ${t('boardFinished')}` : ariadne ? ` ${t('boardAriadne')}` : hard ? ` ${t('boardHard')}` : ''));
+    document.querySelector('.tip-copy').textContent = t(ariadne ? 'tipAriadne' : hard ? 'tipHard' : 'tip');
     $('comparison').textContent = game.finished ? MazeI18n.comparison(preferences.language, attempts.recordPair(game)) : '';
     const state = game.status === 'playing' ? 'ready' : game.status;
     $('dialog-icon').textContent = { ready: '✦', paused: 'Ⅱ', won: '✦', lost: '◷' }[state];
     $('dialog-label').textContent = t(`${state}Label`);
     $('dialog-title').textContent = t(`${state}Title`);
-    const copy = t(state === 'paused' && hard ? 'pausedCopyHard' : `${state}Copy`);
+    const copy = t(ariadne && ['ready', 'paused'].includes(state) ? `${state}CopyAriadne` : state === 'paused' && hard ? 'pausedCopyHard' : `${state}Copy`);
     $('dialog-copy').textContent = copy;
-    $('mobile-copy').textContent = t(`${state}Short`);
+    $('mobile-copy').textContent = t(ariadne && state === 'ready' ? 'readyShortAriadne' : `${state}Short`);
     $('primary').textContent = t(game.finished ? 'retry' : state === 'paused' ? 'resume' : mobileLayout.matches ? 'startShort' : 'start');
     if (announce || $('announcement').textContent) {
       $('announcement').textContent = game.status === 'playing' ? '' : `${t(`${state}Title`)} ${copy}` +
@@ -231,6 +248,9 @@
     $('time').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     $('time-bar').style.width = `${game.remaining() / game.rules.durationMs * 100}%`;
     document.querySelector('.time-block').classList.toggle('urgent', !game.finished && seconds <= 30);
+    $('key-status').hidden = !game.requiresKey;
+    const keyText = t(game.hasKey ? 'keyCollected' : 'keySearching');
+    if ($('key-status').textContent !== keyText) $('key-status').textContent = keyText;
     $('steps').textContent = game.steps;
     $('explored').textContent = `${Math.round(game.seen.size / game.maze.cells.length * 100)}%`;
     if (!warned && game.status === 'playing' && seconds <= 30) { warned = true; audio.effect('warning'); }
@@ -265,10 +285,12 @@
     if (direction === 'right') motion.facing = 1;
     if (game.move(direction)) {
       audio.effect('step');
+      if (game.lastEvent === 'key') { audio.effect('key'); $('announcement').textContent = t('keyPickup'); }
       bump.startedAt = -Infinity;
       motion.from = previous; motion.startedAt = performance.now(); motion.repaint = true;
       footprints.set(previous, direction); draw();
     } else {
+      if (game.lastEvent === 'locked') { audio.effect('locked'); $('announcement').textContent = t('doorLocked'); }
       if (game.status === 'playing' && MazeCore.DIRECTIONS[direction] && game.maze.cells[previous] & MazeCore.DIRECTIONS[direction][2]) {
         audio.effect('wall');
         bump.position = previous; bump.direction = direction; bump.startedAt = performance.now();
