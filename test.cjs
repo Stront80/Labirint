@@ -221,3 +221,7 @@ assert.equal(I18n.normalizePreferences({ effectsVolume: 'secret' }).effectsVolum
 require('./audio.test.cjs');
 
 require('./ariadne.test.cjs');
+
+require('./minotaur.test.cjs');
+
+require('./shelter.test.cjs');

@@ -12,7 +12,7 @@
   let pendingDifficulty = preferences.difficulty;
   const t = (key, values) => MazeI18n.t(preferences.language, key, values);
   const audio = new MazeAudio.Soundscape(window, () => renderAudioPreferences());
-  let warned = false;
+  let warned = false, heardMinotaurSteps = 0, drawnShelterRevision = 0;
   const canvas = $('board'), ctx = canvas.getContext('2d');
   const buttons = [...document.querySelectorAll('[data-dir]')];
   const keys = { ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', ArrowLeft: 'left' };
@@ -104,6 +104,26 @@
     }
     ctx.restore();
   }
+  function drawMinotaur(x, y, unit) {
+    // Та же нормализованная сетка 24 и масштаб .94 клетки, что у игрока.
+    // Светлый контур сохраняет читаемость красной головы на тёмном фоне.
+    // Свечения нет: маркер не подсвечивает соседние пол и стены.
+    ctx.save(); ctx.translate(x, y); ctx.scale(unit * .94 / 24, unit * .94 / 24);
+    ctx.shadowBlur = 0; ctx.fillStyle = '#ff8585'; ctx.strokeStyle = '#ffd0d0'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 3, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-10, -10); ctx.lineTo(-11, -3);
+    ctx.moveTo(5, 0); ctx.lineTo(10, -10); ctx.lineTo(11, -3); ctx.stroke(); ctx.restore();
+  }
+  function drawShelter(x, y, unit, index) {
+    ctx.save(); ctx.shadowBlur = 0;
+    const active = game.isHidden && game.activeShelter === index, used = game.usedShelters.has(index);
+    ctx.fillStyle = used && !active ? '#123b2b' : '#15563c';
+    ctx.fillRect(x + unit*.15, y + unit*.15, unit*.7, unit*.7);
+    ctx.strokeStyle = active ? '#9ee5bb' : '#58a27d'; ctx.lineWidth = Math.max(1,unit*.06);
+    ctx.beginPath(); ctx.moveTo(x+unit*.2,y+unit*.5);ctx.lineTo(x+unit*.5,y+unit*.25);ctx.lineTo(x+unit*.8,y+unit*.5);ctx.stroke();
+    if(used && !active){ctx.beginPath();ctx.moveTo(x+unit*.3,y+unit*.75);ctx.lineTo(x+unit*.7,y+unit*.4);ctx.stroke();}
+    ctx.restore();
+  }
   function drawKey(x, y, unit) {
     // Собственный векторный ключ: без внешних изображений и разных эмодзи.
     ctx.save(); ctx.translate(x, y); ctx.scale(unit / 24, unit / 24);
@@ -129,6 +149,7 @@
       const nearby = !game.finished && game.lit.has(i);
       const x = cx - unit / 2, y = cy - unit / 2;
       ctx.fillStyle = nearby ? '#233c32' : '#1c2c27'; ctx.fillRect(x, y, unit, unit);
+      if (game.shelters.includes(i)) drawShelter(x,y,unit,i);
       ctx.strokeStyle = nearby ? '#8fae97' : '#4e6857'; ctx.lineWidth = Math.max(1.5, unit * .065); ctx.lineCap = 'round';
       ctx.beginPath();
       if (cells[i] & 1) { ctx.moveTo(x, y); ctx.lineTo(x + unit, y); }
@@ -183,26 +204,33 @@
     ctx.shadowColor = '#a8e6c5'; ctx.shadowBlur = unit * .2;
     drawPerson(px, py, unit, progress, opening);
     ctx.shadowBlur = 0;
+    // Последний слой сохраняет маркер противника и при совпадении клеток
+    // в момент поражения; правила освещения и порядок движения не меняются.
+    if (game.minotaurVisible) {
+      const [mx, my] = point(game.minotaurPosition); drawMinotaur(mx, my, unit);
+    }
+
   }
   function renderStatusText(announce = false) {
     $('map-label').textContent = t(game.finished ? 'mapOpen' : 'expedition');
     $('time-label').textContent = t(game.finished ? 'timeSpent' : 'timeLeft');
     $('time').setAttribute('aria-label', t(game.finished ? 'timerSpent' : 'timerLeft'));
     const hard = game.rules.difficulty !== 'normal';
-    const ariadne = game.requiresKey;
-    canvas.setAttribute('aria-label', t('board') + (game.finished ? ` ${t('boardFinished')}` : ariadne ? ` ${t('boardAriadne')}` : hard ? ` ${t('boardHard')}` : ''));
-    document.querySelector('.tip-copy').textContent = t(ariadne ? 'tipAriadne' : hard ? 'tipHard' : 'tip');
+    const ariadne = game.requiresKey, minotaur = game.hasMinotaur;
+    canvas.setAttribute('aria-label', t('board') + (game.finished ? ` ${t('boardFinished')}` : minotaur ? ` ${t('boardMinotaur')}` : ariadne ? ` ${t('boardAriadne')}` : hard ? ` ${t('boardHard')}` : ''));
+    document.querySelector('.tip-copy').textContent = t(minotaur ? 'tipMinotaur' : ariadne ? 'tipAriadne' : hard ? 'tipHard' : 'tip');
     $('comparison').textContent = game.finished ? MazeI18n.comparison(preferences.language, attempts.recordPair(game)) : '';
     const state = game.status === 'playing' ? 'ready' : game.status;
+    const textState = state === 'lost' && game.lossReason === 'minotaur' ? 'caught' : state;
     $('dialog-icon').textContent = { ready: '✦', paused: 'Ⅱ', won: '✦', lost: '◷' }[state];
-    $('dialog-label').textContent = t(`${state}Label`);
-    $('dialog-title').textContent = t(`${state}Title`);
-    const copy = t(ariadne && ['ready', 'paused'].includes(state) ? `${state}CopyAriadne` : state === 'paused' && hard ? 'pausedCopyHard' : `${state}Copy`);
+    $('dialog-label').textContent = t(`${textState}Label`);
+    $('dialog-title').textContent = t(`${textState}Title`);
+    const copy = t(minotaur && ['ready', 'paused'].includes(state) ? `${state}CopyMinotaur` : ariadne && ['ready', 'paused'].includes(state) ? `${state}CopyAriadne` : state === 'paused' && hard ? 'pausedCopyHard' : `${textState}Copy`);
     $('dialog-copy').textContent = copy;
-    $('mobile-copy').textContent = t(ariadne && state === 'ready' ? 'readyShortAriadne' : `${state}Short`);
+    $('mobile-copy').textContent = t(minotaur && state === 'ready' ? 'readyShortMinotaur' : ariadne && state === 'ready' ? 'readyShortAriadne' : `${textState}Short`);
     $('primary').textContent = t(game.finished ? 'retry' : state === 'paused' ? 'resume' : mobileLayout.matches ? 'startShort' : 'start');
     if (announce || $('announcement').textContent) {
-      $('announcement').textContent = game.status === 'playing' ? '' : `${t(`${state}Title`)} ${copy}` +
+      $('announcement').textContent = game.status === 'playing' ? '' : `${t(`${textState}Title`)} ${copy}` +
         (game.finished ? ` ${t('resultAnnouncement', { time: $('time').textContent, steps: game.steps, explored: Math.round(game.seen.size / game.maze.cells.length * 100) })} ${$('comparison').textContent}` : '');
     }
   }
@@ -251,6 +279,15 @@
     $('key-status').hidden = !game.requiresKey;
     const keyText = t(game.hasKey ? 'keyCollected' : 'keySearching');
     if ($('key-status').textContent !== keyText) $('key-status').textContent = keyText;
+    const board = document.querySelector('.game');
+    if(board.dataset.difficulty !== game.rules.difficulty) board.dataset.difficulty = game.rules.difficulty;
+    $('hunt-status').hidden = !game.hasMinotaur;
+    if(game.hasMinotaur){
+      const stateText=t({chase:'huntChase',lost:'huntLost',search:'huntSearch'}[game.minotaurState]);
+      const shelterText=game.isHidden?t('shelterTime',{n:Math.ceil(game.shelterRemaining()/1000)}):t('sheltersLeft',{n:game.shelters.length-game.usedShelters.size});
+      const text=stateText+' · '+shelterText;
+      if($('hunt-status').textContent!==text)$('hunt-status').textContent=text;
+    }
     $('steps').textContent = game.steps;
     $('explored').textContent = `${Math.round(game.seen.size / game.maze.cells.length * 100)}%`;
     if (!warned && game.status === 'playing' && seconds <= 30) { warned = true; audio.effect('warning'); }
@@ -259,7 +296,7 @@
     if (game.status === 'playing') audio.play();
     else {
       audio.stop();
-      if (game.finished && !document.hidden && document.hasFocus()) audio.effect(game.status);
+      if (game.finished && !document.hidden && document.hasFocus()) audio.effect(game.lossReason === 'minotaur' ? 'caught' : game.status);
     }
     if (game.status === 'won') { motion.winAt = performance.now(); motion.repaint = true; }
     document.querySelector('.game').dataset.state = game.status;
@@ -285,11 +322,13 @@
     if (direction === 'right') motion.facing = 1;
     if (game.move(direction)) {
       audio.effect('step');
+      if (game.lastEvent === 'shelter') $('announcement').textContent = t('shelterEntered');
       if (game.lastEvent === 'key') { audio.effect('key'); $('announcement').textContent = t('keyPickup'); }
       bump.startedAt = -Infinity;
       motion.from = previous; motion.startedAt = performance.now(); motion.repaint = true;
       footprints.set(previous, direction); draw();
     } else {
+      if (game.lastEvent === 'cooldown') { sync(); return; }
       if (game.lastEvent === 'locked') { audio.effect('locked'); $('announcement').textContent = t('doorLocked'); }
       if (game.status === 'playing' && MazeCore.DIRECTIONS[direction] && game.maze.cells[previous] & MazeCore.DIRECTIONS[direction][2]) {
         audio.effect('wall');
@@ -301,7 +340,7 @@
   }
   function beginHold(direction) { holding = direction; lastMove = performance.now(); move(direction); }
   function resetView() {
-    audio.stop(); warned = false;
+    audio.stop(); warned = false; heardMinotaurSteps = 0; drawnShelterRevision = 0;
     footprints.clear(); motion.from = 0; motion.startedAt = -Infinity; motion.facing = 1; motion.winAt = null;
     motion.repaint = false;
     bump.startedAt = -Infinity; rememberCode();
@@ -360,6 +399,7 @@
   // Выбор в меню — только черновик. Настройки и партия меняются одним
   // явным действием; закрытие меню (включая Escape) отменяет черновик.
   function renderDifficulty() {
+    $('minotaur-note').hidden = pendingDifficulty !== 'minotaur';
     document.querySelectorAll('input[name="difficulty"]').forEach(input => { input.checked = input.value === pendingDifficulty; });
     const changed = pendingDifficulty !== game.rules.difficulty;
     $('difficulty-warning').hidden = !changed;
@@ -377,7 +417,9 @@
     release();
     preferences = MazeI18n.normalizePreferences({ ...preferences, difficulty: pendingDifficulty });
     savePreferences();
-    game = createGame(game.maze); resetView(); applyPreferences();
+    // M1 принадлежит только четвёртому режиму. Перезапуск строим из базы
+    // L1, иначе после выхода из «Минотавра» обходы попадут в старые режимы.
+    game = createGame(game.baseMaze); resetView(); applyPreferences();
     $('menu-dialog').close(); audio.unlock(); game.start(); sync(); draw();
   });
   $('open-menu').addEventListener('click', () => {
@@ -463,7 +505,14 @@
     game.tick();
     if (holding && game.status === 'playing' && now - lastMove >= game.rules.stepMs) { lastMove = now; move(holding); }
     sync();
-    let repaint = motion.repaint;
+    const enemyMoved = game.minotaurSteps !== heardMinotaurSteps;
+    heardMinotaurSteps = game.minotaurSteps;
+    if (game.hasMinotaur && game.status === 'playing' && game.playTime() >= game.rules.minotaurDelayMs) {
+      audio.pursuit(game.minotaurDistance, enemyMoved);
+    }
+    const shelterChanged = game.shelterRevision !== drawnShelterRevision;
+    drawnShelterRevision = game.shelterRevision;
+    let repaint = motion.repaint || enemyMoved || shelterChanged;
     if (Number.isFinite(bump.startedAt)) {
       repaint = true;
       if (game.status !== 'playing' || now - bump.startedAt >= 180) bump.startedAt = -Infinity;

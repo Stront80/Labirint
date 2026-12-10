@@ -202,3 +202,8 @@
   .board-top { gap: 5px; letter-spacing: 0; }
   .key-status { font-size: 11px; }
 }
+
+/* Строка состояния укрытия есть только в четвёртом режиме. */
+.game[data-difficulty="minotaur"] .board-top { flex-wrap: wrap; gap: 5px; }
+.hunt-status { flex: 0 0 100%; color: #9ac5ad; font-size: 11px; letter-spacing: 0; }
+.hunt-status[hidden] { display: none; }

@@ -21,7 +21,7 @@
       this.nextBeat = 0;
       this.lastWall = -Infinity; this.lastLocked = -Infinity;
       this.step = 0;
-      this.generation = 0;
+      this.generation = 0; this.lastHeartbeat = -Infinity;
     }
     configure(preferences) {
       this.preferences = preferences;
@@ -98,7 +98,7 @@
     stop() {
       this.active = false; this.generation++;
       if (this.timer !== null) this.env.clearInterval(this.timer);
-      this.timer = null; this.stopVoices();
+      this.timer = null; this.stopVoices(); this.lastHeartbeat = -Infinity;
     }
     play() {
       this.active = true;
@@ -155,6 +155,19 @@
         this.tone('music', note, when, .32, .035);
       }
     }
+    // Расстояние передаётся моделью по графу проходов, а не по прямой.
+    // Один канал эффектов и короткий горизонт: пауза отменяет всё обычным stop.
+    pursuit(distance, moved = false) {
+      if (!this.active || !this.available || !this.context || this.context.state !== 'running' || !this.preferences.effects || !Number.isFinite(distance)) return;
+      const now = this.context.currentTime, proximity = Math.max(0, 1 - distance / 16);
+      if (moved && distance <= 24) this.tone('effects', 78, now, .2, .025 + proximity * .16, 'triangle', 32, .005);
+      const interval = 1.4 - proximity * .95;
+      if (distance <= 16 && now - this.lastHeartbeat >= interval) {
+        this.lastHeartbeat = now;
+        this.tone('effects', 58, now, .12, .035 + proximity * .09, 'sine', 40, .004);
+        this.tone('effects', 64, now + .16, .1, .025 + proximity * .07, 'sine', 43, .004);
+      }
+    }
     effect(name) {
       if (!this.available || !this.context || this.context.state !== 'running' || !this.preferences.effects) return;
       const now = this.context.currentTime;
@@ -176,6 +189,9 @@
       } else if (name === 'won') {
         this.tone('effects', 90, now, .5, .11, 'triangle', 240);
         [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => this.tone('effects', frequency, now + .15 + i * .18, .8, .16));
+      } else if (name === 'caught') {
+        this.tone('effects', 145, now, .45, .16, 'triangle', 35, .005);
+        this.tone('effects', 82, now + .1, .6, .12, 'sine', 28, .008);
       } else if (name === 'lost') {
         [293.66, 261.63, 220].forEach((frequency, i) => this.tone('effects', frequency, now + i * .28, .8, .14));
       }

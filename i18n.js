@@ -43,6 +43,19 @@
       outcomeWon: 'выход найден', outcomeLost: 'время вышло', noCode: 'без кода',
       sound: 'Звук', music: 'Музыка', effects: 'Эффекты', musicVolume: 'Громкость музыки', effectsVolume: 'Громкость эффектов',
       audioHelp: 'Звук включается с началом игры и останавливается на паузе.', audioUnavailable: 'Звук недоступен в этом браузере. Можно играть без звука.',
+      minotaurExperimental: 'Новый режим проходит настройку баланса. Укрытия одноразовые.',
+      huntChase: 'Преследование', huntLost: 'Цель потеряна', huntSearch: 'Поиск',
+      shelterTime: 'Укрытие: {n} с', sheltersLeft: 'Укрытий осталось: {n}',
+      shelterEntered: 'Ты в укрытии. Защита до 10 секунд; укрытие одноразовое, таймер партии идёт.',
+      difficultyMinotaur: 'Минотавр',
+      boardMinotaur: 'Найди ключ и дверь. Красный Минотавр всегда виден, но не освещает карту и начинает преследование через 8 секунд. Столкновение завершает партию.',
+      readyCopyMinotaur: 'Найди ключ и дверь за 3 минуты. Через 8 секунд Минотавр начнёт преследование. Красный противник всегда виден. Зелёные укрытия защищают до 10 секунд каждое, один раз за попытку; таймер партии идёт.',
+      readyShortMinotaur: 'Ключ, дверь и Минотавр. Фора 8 секунд.',
+      pausedCopyMinotaur: 'Время и Минотавр остановлены. Ключ и прогресс сохранены.',
+      tipMinotaur: 'Ищи ключ и дверь. Минотавр всегда виден. Зелёное укрытие одноразовое: до 10 секунд, без остановки партии.',
+      caughtLabel: 'ВСТРЕЧА В ЛАБИРИНТЕ', caughtTitle: 'Минотавр настиг тебя.',
+      caughtCopy: 'Столкновение завершило партию. Посмотри маршрут и попробуй снова.', caughtShort: 'Пойман Минотавром.',
+      outcomeCaught: 'пойман Минотавром',
       difficultyAriadne: 'Ключ Ариадны',
       boardAriadne: 'Ключ Ариадны: найди ключ в текущем свете, затем открой дверь. Комнаты и следы вне света скрыты.',
       keySearching: 'Найди ключ', keyCollected: 'Ключ получен',
@@ -52,7 +65,7 @@
       pausedCopyAriadne: 'Время остановлено. Ключ и прогресс сохранены. Продолжи поиск ключа или иди к двери.',
       tipAriadne: 'Ключ виден только в свете. Подбери его, чтобы открыть дверь.',
       difficulty: 'Сложность', difficultyNormal: 'Обычный', difficultyHard: 'Сложный',
-      difficultyHelp: 'Обычный — карта и следы сохраняются. Сложный — виден только участок вокруг человечка. Ключ Ариадны — тот же обзор, но дверь требует ключ.',
+      difficultyHelp: 'Обычный — карта и следы сохраняются. Сложный — виден только участок вокруг человечка. Ключ Ариадны — дверь требует ключ. Минотавр — ключ и преследование после 8 секунд.',
       difficultyWarning: 'Смена сложности начнёт эту карту заново: время, шаги и маршрут сбросятся.', restartDifficulty: 'Начать заново',
       tipHard: 'За пределами света комнаты и следы исчезают. Запоминай повороты — дверь видна всегда.',
       pausedCopyHard: 'Игра на паузе. Время остановлено. После продолжения виден только участок вокруг человечка.',
@@ -102,6 +115,19 @@
       outcomeWon: 'exit found', outcomeLost: 'time is up', noCode: 'no code',
       sound: 'Sound', music: 'Music', effects: 'Effects', musicVolume: 'Music volume', effectsVolume: 'Effects volume',
       audioHelp: 'Sound starts when you play and stops while paused.', audioUnavailable: 'Audio is unavailable in this browser. You can play without sound.',
+      minotaurExperimental: 'New mode balance is being tested. Each shelter works once.',
+      huntChase: 'Chasing', huntLost: 'Target lost', huntSearch: 'Searching',
+      shelterTime: 'Shelter: {n}s', sheltersLeft: 'Shelters left: {n}',
+      shelterEntered: 'You are sheltered for up to 10 seconds. Each shelter works once; the round timer keeps running.',
+      difficultyMinotaur: 'Minotaur',
+      boardMinotaur: 'Find the key and the door. The red Minotaur is always visible without lighting the map and starts chasing after 8 seconds. Contact ends the round.',
+      readyCopyMinotaur: 'Find the key and the door in 3 minutes. After 8 seconds the Minotaur starts chasing. The red enemy is always visible. Green shelters protect for up to 10 seconds each, once per attempt; the round timer keeps running.',
+      readyShortMinotaur: 'Key, door and Minotaur. An 8-second head start.',
+      pausedCopyMinotaur: 'Time and the Minotaur have stopped. Your key and progress are safe.',
+      tipMinotaur: 'Find the key and the door. The Minotaur is always visible. Each green shelter works once for up to 10 seconds; time keeps running.',
+      caughtLabel: 'AN ENCOUNTER IN THE MAZE', caughtTitle: 'The Minotaur caught you.',
+      caughtCopy: 'Contact ended the round. Look at your route and try again.', caughtShort: 'Caught by the Minotaur.',
+      outcomeCaught: 'caught by the Minotaur',
       difficultyAriadne: 'Ariadne’s Key',
       boardAriadne: 'Ariadne’s Key: find the key in the current light, then unlock the door. Rooms and footprints outside the light are hidden.',
       keySearching: 'Find the key', keyCollected: 'Key collected',
@@ -111,7 +137,7 @@
       pausedCopyAriadne: 'Time has stopped. Your key and progress are safe. Continue searching for the key or head for the door.',
       tipAriadne: 'The key is visible only in the light. Pick it up to unlock the door.',
       difficulty: 'Difficulty', difficultyNormal: 'Normal', difficultyHard: 'Hard',
-      difficultyHelp: 'Normal keeps explored rooms and footprints. Hard shows only the area around you. Ariadne’s Key uses the same light and requires a key to unlock the door.',
+      difficultyHelp: 'Normal keeps explored rooms and footprints. Hard shows only the area around you. Ariadne’s Key requires a key. Minotaur adds a chase after 8 seconds.',
       difficultyWarning: 'Changing difficulty restarts this maze: time, steps and route will reset.', restartDifficulty: 'Start again',
       tipHard: 'Rooms and footprints disappear outside the light. Remember the turns — the door stays visible.',
       pausedCopyHard: 'The game is paused. Time has stopped. Only the area around you will be visible when you resume.',
@@ -141,7 +167,7 @@
   const volume = (value, fallback) => typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.max(0, Math.min(100, value))) : fallback;
   const normalizePreferences = value => ({
     language: value?.language === 'en' ? 'en' : 'ru', hand: value?.hand === 'left' ? 'left' : 'right',
-    difficulty: ['hard', 'ariadne'].includes(value?.difficulty) ? value.difficulty : 'normal',
+    difficulty: ['hard', 'ariadne', 'minotaur'].includes(value?.difficulty) ? value.difficulty : 'normal',
     music: value?.music !== false, effects: value?.effects !== false,
     musicVolume: volume(value?.musicVolume, 35), effectsVolume: volume(value?.effectsVolume, 60)
   });
@@ -172,8 +198,8 @@
   function shareText(language, game) {
     const seconds = Math.floor(game.elapsed / 1000);
     return t(language, 'shareResult', {
-      difficulty: t(language, game.requiresKey ? 'difficultyAriadne' : game.rules.difficulty === 'hard' ? 'difficultyHard' : 'difficultyNormal'),
-      outcome: t(language, game.status === 'won' ? 'outcomeWon' : 'outcomeLost'),
+      difficulty: t(language, game.hasMinotaur ? 'difficultyMinotaur' : game.requiresKey ? 'difficultyAriadne' : game.rules.difficulty === 'hard' ? 'difficultyHard' : 'difficultyNormal'),
+      outcome: t(language, game.status === 'won' ? 'outcomeWon' : game.lossReason === 'minotaur' ? 'outcomeCaught' : 'outcomeLost'),
       time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, steps: game.steps,
       explored: Math.round(game.seen.size / game.maze.cells.length * 100), code: game.maze.code || t(language, 'noCode')
     });

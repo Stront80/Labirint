@@ -47,7 +47,7 @@
     </section>
     <section class="play-layout" aria-label="Игра" data-i18n-aria-label="game">
       <div class="board-column">
-        <div class="board-top"><span><i class="light-dot"></i> <span id="map-label">ЭКСПЕДИЦИЯ</span></span><span id="key-status" class="key-status" role="status" hidden></span><span>15 × 15</span></div>
+        <div class="board-top"><span><i class="light-dot"></i> <span id="map-label">ЭКСПЕДИЦИЯ</span></span><span id="key-status" class="key-status" role="status" hidden></span><span>15 × 15</span><span id="hunt-status" class="hunt-status" aria-live="off" hidden></span></div>
         <div class="board-slot">
         <div class="board-wrap">
           <canvas id="board" width="900" height="900" tabindex="0" aria-label="Карта лабиринта. Управляйте стрелками. Бирюзовый человечек — вы, золотая дверь — выход, отпечатки ног — пройденный путь."></canvas>
@@ -113,8 +113,10 @@
         <label class="choice"><input type="radio" name="difficulty" value="normal" checked><span data-i18n="difficultyNormal">Обычный</span></label>
         <label class="choice"><input type="radio" name="difficulty" value="hard"><span data-i18n="difficultyHard">Сложный</span></label>
         <label class="choice ariadne-choice"><input type="radio" name="difficulty" value="ariadne"><span data-i18n="difficultyAriadne">Ключ Ариадны</span></label>
+        <label class="choice ariadne-choice"><input type="radio" name="difficulty" value="minotaur"><span data-i18n="difficultyMinotaur">Минотавр</span></label>
       </div>
       <p id="difficulty-help" class="hand-note" data-i18n="difficultyHelp">Обычный — карта и следы сохраняются. Сложный — виден только участок вокруг человечка.</p>
+      <p id="minotaur-note" class="hand-note" hidden data-i18n="minotaurExperimental">Режим на настройке баланса: некоторые карты могут быть непроходимы.</p>
       <p id="difficulty-warning" class="hand-note" role="status" hidden data-i18n="difficultyWarning">Смена сложности начнёт эту карту заново: время, шаги и маршрут сбросятся.</p>
       <button id="apply-difficulty" class="secondary" hidden data-i18n="restartDifficulty">Начать заново</button>
     </fieldset>
