@@ -219,3 +219,5 @@ assert.match(sharePayload(hardWinner, 'file:///tmp/game/index.html').text, /Сл
 assert.equal(I18n.normalizePreferences({ musicVolume: NaN }).musicVolume, 35);
 assert.equal(I18n.normalizePreferences({ effectsVolume: 'secret' }).effectsVolume, 60);
 require('./audio.test.cjs');
+
+require('./ariadne.test.cjs');

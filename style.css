@@ -192,3 +192,13 @@
 .sound-settings .volume-label { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
 .sound-settings input[type="range"] { padding: 0; height: 30px; margin: 0 0 8px; accent-color: var(--mint); cursor: pointer; }
 .sound-settings input:disabled { opacity: .45; cursor: default; }
+
+/* Третий режим занимает отдельную строку в меню, не сжимая подписи. */
+.choices .ariadne-choice { grid-column: 1 / -1; }
+.key-status { color: var(--gold); letter-spacing: 0; font-size: 12px; }
+.key-status[hidden] { display: none; }
+.authorship a, a.authorship { color: var(--muted); text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .board-top { gap: 5px; letter-spacing: 0; }
+  .key-status { font-size: 11px; }
+}

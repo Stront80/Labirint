@@ -1,7 +1,7 @@
 {
   "name": "labyrinth-local",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.6.0",
   "type": "commonjs",
   "scripts": { "test": "node test.cjs" }
 }

@@ -76,17 +76,45 @@
     }
     return visible;
   }
+  // Контракт ключа A1: геометрия L1 не меняется. Обход запрещает вход
+  // в выход, поэтому ключ нельзя случайно разместить за запертой дверью.
+  // FNV-1a и порядок обхода закреплены тестами для воспроизводимости.
+  function keyRoom(maze) {
+    const distance = new Map([[0, 0]]), queue = [0];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      const current = queue[cursor];
+      for (const [dx, dy, wall] of Object.values(DIRECTIONS)) {
+        if (maze.cells[current] & wall) continue;
+        const next = current + dy * maze.size + dx;
+        if (next === maze.exit || next < 0 || next >= maze.cells.length || distance.has(next)) continue;
+        distance.set(next, distance.get(current) + 1); queue.push(next);
+      }
+    }
+    const available = queue.filter(index => index !== 0 && index !== maze.exit);
+    if (!available.length) throw new RangeError('На карте нет доступной комнаты для ключа');
+    const preferred = available.filter(index => distance.get(index) >= 6 && distance.get(index) <= 80);
+    const candidates = preferred.length ? preferred : available;
+    let hash = 2166136261;
+    for (const value of [maze.size, maze.exit, ...maze.cells]) hash = Math.imul(hash ^ value, 16777619) >>> 0;
+    return candidates[hash % candidates.length];
+  }
   class Game {
     constructor(maze = generate(), now = () => performance.now(), rules = RULES) {
       this.maze = { ...maze, cells: [...maze.cells] }; this.now = now;
-      this.rules = Object.freeze({ ...RULES, ...rules, difficulty: rules.difficulty === 'hard' ? 'hard' : 'normal' }); this.position = 0; this.steps = 0;
+      this.rules = Object.freeze({ ...RULES, ...rules, difficulty: ['hard', 'ariadne'].includes(rules.difficulty) ? rules.difficulty : 'normal' }); this.position = 0; this.steps = 0;
       this.status = 'ready'; this.elapsed = 0; this.startedAt = 0;
+      this.keyPosition = this.requiresKey ? keyRoom(this.maze) : null;
+      this.hasKey = false; this.lastEvent = null;
       this.seen = new Set(); this.trail = new Set([0]); this.route = [0]; this.reveal();
     }
+    get requiresKey() { return this.rules.difficulty === 'ariadne'; }
+    get doorLocked() { return this.requiresKey && !this.hasKey; }
+    // Даже финальное раскрытие карты не раскрывает неполученный ключ.
+    get keyVisible() { return this.requiresKey && !this.hasKey && !this.finished && this.lit.has(this.keyPosition); }
     get finished() { return this.status === 'won' || this.status === 'lost'; }
     // Память исследования хранится в seen для статистики даже в темноте.
     // Один предикат управляет видимостью комнат и следов в обоих режимах.
-    canSee(index) { return this.finished || (this.rules.difficulty === 'hard' ? this.lit : this.seen).has(index); }
+    canSee(index) { return this.finished || (this.rules.difficulty !== 'normal' ? this.lit : this.seen).has(index); }
     retry() { return new Game(this.maze, this.now, this.rules); }
     reveal() {
       this.lit = visibleRooms(this.maze, this.position, this.rules.vision);
@@ -107,11 +135,17 @@
       this.elapsed += this.now() - this.startedAt; this.status = 'paused';
     }
     move(direction) {
+      this.lastEvent = null;
       this.tick();
       if (this.status !== 'playing' || !DIRECTIONS[direction]) return false;
       const [dx, dy, wall] = DIRECTIONS[direction];
       if (this.maze.cells[this.position] & wall) return false;
-      this.position += dy * this.maze.size + dx; this.steps++;
+      const next = this.position + dy * this.maze.size + dx;
+      if (next === this.maze.exit && this.doorLocked) { this.lastEvent = 'locked'; return false; }
+      this.position = next; this.steps++;
+      if (this.requiresKey && !this.hasKey && this.position === this.keyPosition) {
+        this.hasKey = true; this.lastEvent = 'key';
+      }
       this.trail.add(this.position); this.route.push(this.position); this.reveal();
       if (this.position === this.maze.exit) {
         this.elapsed += this.now() - this.startedAt; this.status = 'won';
@@ -139,7 +173,7 @@
       if (!game.finished) return null;
       if (this.recorded.has(game)) return this.recorded.get(game);
       // Сравнимы только одинаковая геометрия и одинаковые условия игры.
-      const key = [game.maze.size, game.maze.exit, game.maze.cells.join(','), game.rules.difficulty, game.rules.vision, game.rules.durationMs, game.rules.stepMs].join('|');
+      const key = [game.maze.size, game.maze.exit, game.maze.cells.join(','), game.rules.difficulty, game.keyPosition, game.rules.vision, game.rules.durationMs, game.rules.stepMs].join('|');
       const result = Object.freeze({ status: game.status, elapsed: game.elapsed, steps: game.steps, seen: game.seen.size });
       const pair = Object.freeze({ previous: this.maps.get(key) || null, current: result });
       this.maps.delete(key); this.maps.set(key, result);
@@ -155,7 +189,7 @@
     if (!game.finished) throw new Error('Результат доступен после завершения партии');
     const seconds = Math.floor(game.elapsed / 1000);
     const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    const payload = { title: 'Лабиринт', text: `Лабиринт: ${game.status === 'won' ? 'выход найден' : 'время вышло'}. Сложность: ${game.rules.difficulty === 'hard' ? 'сложный' : 'обычный'}. Время ${time}, шагов ${game.steps}, исследовано ${Math.round(game.seen.size / game.maze.cells.length * 100)}%. Карта ${game.maze.code || 'без кода'}.` };
+    const payload = { title: 'Лабиринт', text: `Лабиринт: ${game.status === 'won' ? 'выход найден' : 'время вышло'}. Сложность: ${game.requiresKey ? 'Ключ Ариадны' : game.rules.difficulty === 'hard' ? 'сложный' : 'обычный'}. Время ${time}, шагов ${game.steps}, исследовано ${Math.round(game.seen.size / game.maze.cells.length * 100)}%. Карта ${game.maze.code || 'без кода'}.` };
     // В сообщение не попадают локальный путь, произвольные параметры запроса
     // или чужие фрагменты URL. Публичный адрес не придумывается для file://.
     try {
@@ -166,7 +200,7 @@
     } catch { /* При работе из файла достаточно результата и кода карты. */ }
     return payload;
   }
-  const api = { generate, Game, DIRECTIONS, RULES, seededMaze, fromCode, visibleRooms, AttemptHistory, compareAttempts, sharePayload };
+  const api = { generate, Game, DIRECTIONS, RULES, seededMaze, fromCode, visibleRooms, AttemptHistory, compareAttempts, sharePayload, keyRoom };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MazeCore = api;
 })(globalThis);
